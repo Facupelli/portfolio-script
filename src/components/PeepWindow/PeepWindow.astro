@@ -19,7 +19,7 @@ const { label, instructions } = Astro.props;
   aria-label={label}
   class="relative aspect-4/5 w-full select-none focus-visible:outline-2 focus-visible:outline-offset-5 focus-visible:outline-(--color-accent)"
 >
-  <div class="absolute inset-x-[6.58%] inset-y-[5.26%]">
+  <div class="opening absolute inset-x-[6.58%] inset-y-[5.26%] overflow-hidden">
     <img
       src={dayRoom.src}
       alt=""
@@ -31,8 +31,14 @@ const { label, instructions } = Astro.props;
       class="absolute hidden size-full object-cover dark:block"
     />
     <canvas class="absolute size-full"></canvas>
+    <div
+      class="shutter"
+      aria-hidden="true"
+    >
+    </div>
   </div>
   <Image
+    data-frame="light"
     src={dayFrame}
     alt=""
     format="webp"
@@ -41,6 +47,7 @@ const { label, instructions } = Astro.props;
     class="pointer-events-none absolute inset-0 size-full"
   />
   <Image
+    data-frame="dark"
     src={nightFrame}
     alt=""
     format="webp"
@@ -48,8 +55,100 @@ const { label, instructions } = Astro.props;
     loading="eager"
     class="pointer-events-none absolute inset-0 size-full opacity-0 transition-opacity duration-550 ease-[ease] motion-reduce:transition-none dark:opacity-100"
   />
+  <script is:inline>
+    // Prioritize the selected frame while the scene module is downloading.
+    (() => {
+      const element = document.currentScript.parentElement;
+      const theme = document.documentElement.dataset.theme || "light";
+      const frame = element.querySelector(`[data-frame="${theme}"]`);
+      frame.fetchPriority = "high";
+      element.dataset.loading = "";
+      const showFrame = () => element.setAttribute("data-framed", "");
+      frame.decode().then(showFrame, showFrame);
+    })();
+  </script>
 </div>
 <style>
+  [data-loading]:not([data-framed]) .opening {
+    visibility: hidden;
+  }
+
+  .shutter {
+    display: none;
+    position: absolute;
+    inset: 0;
+    background-color: #d6c3a2;
+    background-image:
+      linear-gradient(90deg, #29180644, transparent 8% 92%, #29180644),
+      linear-gradient(#21140880, transparent 16%),
+      linear-gradient(
+        #fff5 0%,
+        transparent 18%,
+        #311b1014 75%,
+        #29170866 95%,
+        #291708aa 100%
+      );
+    background-size:
+      100% 100%,
+      100% 100%,
+      100% 5%;
+    box-shadow: 0 8px 15px #160e0980;
+  }
+
+  :global(.dark) .shutter {
+    background-color: #62594e;
+  }
+
+  .shutter::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 7%;
+    background-image: linear-gradient(#fff3, #0002 20%, #0004);
+    background-color: inherit;
+    box-shadow:
+      inset 0 1px #fff5,
+      inset 0 -3px #0005;
+  }
+
+  [data-loading] .shutter {
+    display: block;
+  }
+
+  [data-framed][data-ready] .shutter {
+    animation: roll-up 1.4s cubic-bezier(0.38, 0, 0.25, 1) forwards;
+  }
+
+  /* Each release accelerates downward until the strap catches. */
+  @keyframes roll-up {
+    28% {
+      transform: translateY(calc(-40% - 3px));
+      animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+    }
+    33%,
+    43% {
+      transform: translateY(-40%);
+    }
+    67.5% {
+      transform: translateY(calc(-76% - 2px));
+      animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+    }
+    72%,
+    79% {
+      transform: translateY(-76%);
+    }
+    to {
+      transform: translateY(-110%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-framed][data-ready] .shutter {
+      animation: none;
+      display: none;
+    }
+  }
+
   @media (hover: hover) and (pointer: fine) {
     /* Extend the hit area without changing the frame used for camera movement. */
     [data-peep-window][tabindex]::after {
@@ -60,11 +159,10 @@ const { label, instructions } = Astro.props;
   }
 </style>
 <script>
-  import { mountRoom } from "./scripts/renderer";
-  const element = document.querySelector<HTMLElement>("[data-peep-window]");
-  const canvas = element?.querySelector("canvas");
-  if (element && canvas) {
+  async function initialize(element: HTMLElement) {
+    const canvas = element.querySelector("canvas")!;
     try {
+      const { mountRoom } = await import("./scripts/renderer");
       mountRoom(element, canvas);
       element.tabIndex = 0;
       element.setAttribute("role", "group");
@@ -73,6 +171,16 @@ const { label, instructions } = Astro.props;
     } catch (error) {
       canvas.remove();
       console.warn("Using the static workspace view.", error);
+      const fallback = element.querySelector<HTMLImageElement>(
+        document.documentElement.dataset.theme === "dark"
+          ? ".opening img:last-of-type"
+          : ".opening img:first-of-type",
+      );
+      await fallback?.decode().catch(() => {});
     }
+    element.dataset.ready = "";
   }
+
+  const element = document.querySelector<HTMLElement>("[data-peep-window]");
+  if (element) initialize(element);
 </script>

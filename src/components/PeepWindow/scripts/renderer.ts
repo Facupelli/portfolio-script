@@ -56,13 +56,17 @@ export function mountRoom(element: HTMLElement, canvas: HTMLCanvasElement) {
     const rect = canvas.getBoundingClientRect(),
       scale = Math.min(2, devicePixelRatio * 1.35);
     renderer.setSize(rect.width * scale, rect.height * scale, false);
-    request();
   }
-  new ResizeObserver(resize).observe(canvas);
+  // Draw the first frame before handing the window back for the reveal.
+  resize();
+  render(performance.now());
+  new ResizeObserver(() => {
+    resize();
+    request();
+  }).observe(canvas);
   new MutationObserver(request).observe(root, {
     attributeFilter: ["data-theme"],
   });
-  resize();
   if (motion) {
     let inView = true;
     new IntersectionObserver(([entry]) => {
