@@ -106,9 +106,13 @@ export function createMaterials() {
       patch.height = Math.ceil(h / size);
       const c = patch.getContext("2d")!,
         pixels = c.createImageData(patch.width, patch.height);
-      for (let i = 0; i < pixels.data.length; i += 4) {
+      const data = pixels.data;
+      for (let i = 0; i < data.length; i += 4) {
         const value = 32 + noise() * 192;
-        pixels.data.set([value, value, value, 255], i);
+        data[i] = value;
+        data[i + 1] = value;
+        data[i + 2] = value;
+        data[i + 3] = 255;
       }
       c.putImageData(pixels, 0, 0);
       g.globalAlpha = amount;

@@ -890,7 +890,10 @@ export function createScene() {
     offset: rnd(),
   }));
   const point = new T.Object3D();
-  function ferment(ms: number) {
+  function ferment(ms: number, viewX: number) {
+    // The bubbles are offscreen when looking straight ahead or left.
+    foam.visible = viewX > 0;
+    if (!foam.visible) return;
     bubbles.forEach((b, i) => {
       const phase = (ms / b.period + b.offset) % 1;
       const angle = b.angle + 0.04 * Math.sin(phase * 8 + i);
@@ -957,23 +960,38 @@ export function createScene() {
   );
   // Batch meshes so camera movement stays economical
   world.updateMatrixWorld(true);
-  let sets = new Map<T.Material, T.BufferGeometry[]>();
+  const sets = new Map<T.Material, T.BufferGeometry[]>();
+  const shadowCasters = new Set<T.Material>();
   world.traverse((o) => {
     if (!(o instanceof T.Mesh)) return;
-    const geometry: T.BufferGeometry = o.geometry;
-    const g = geometry.index ? geometry.toNonIndexed() : geometry.clone();
+    // Each source mesh owns its geometry and is discarded after batching.
+    const g: T.BufferGeometry = o.geometry;
     g.applyMatrix4(o.matrixWorld);
+    if (o.castShadow) shadowCasters.add(o.material);
     const group = sets.get(o.material) ?? [];
     group.push(g);
     sets.set(o.material, group);
   });
   scene.remove(world);
   for (const [material, geometries] of sets) {
+    // Three requires consistent indexing within a batch. Give unindexed
+    // shapes sequential indices only when mixed with indexed shapes.
+    if (geometries.some((g) => g.index)) {
+      for (const g of geometries) {
+        if (!g.index) {
+          g.setIndex(
+            Array.from({ length: g.attributes.position.count }, (_, i) => i),
+          );
+        }
+      }
+    }
     const geometry = mergeGeometries(geometries);
     if (!geometry) throw new Error("Incompatible room geometries");
     const batch = mesh(geometry, material, 0, 0, 0, scene);
     batch.castShadow =
-      !material.transparent && !(material instanceof T.MeshBasicMaterial);
+      shadowCasters.has(material) &&
+      !material.transparent &&
+      !(material instanceof T.MeshBasicMaterial);
     batch.receiveShadow = !material.transparent;
   }
   return {

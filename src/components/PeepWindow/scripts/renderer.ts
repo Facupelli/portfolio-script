@@ -41,7 +41,7 @@ export function mountRoom(element: HTMLElement, canvas: HTMLCanvasElement) {
     blend += (night - blend) * k;
     lighting(blend);
     room.screen.map = room.sessions[stage(now)];
-    room.ferment(motion ? now : 0);
+    room.ferment(motion ? now : 0, x);
     updateCamera(camera, x, y);
     renderer.render(room.scene, camera);
     if (
