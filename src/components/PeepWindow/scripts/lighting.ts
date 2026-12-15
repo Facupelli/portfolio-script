@@ -11,9 +11,11 @@ export function createLighting({
   screen,
   halo,
 }: ReturnType<typeof createScene>) {
-  const hemi = new T.HemisphereLight(0xfff4e8, 0xf4ceb2, 1.55),
-    sun = new T.DirectionalLight(0xffd19b, 2.1);
-  sun.position.set(-7.4, 5.3, 9);
+  const sky = new T.Color(0xe9f3ff),
+    nightSky = new T.Color(0xabbada);
+  const hemi = new T.HemisphereLight(sky, 0xffebdc),
+    sun = new T.DirectionalLight(0xfff1dd);
+  sun.position.set(-7.4, 8, 9);
   sun.castShadow = true;
   Object.assign(sun.shadow.camera, {
     left: -8,
@@ -26,7 +28,7 @@ export function createLighting({
   sun.shadow.mapSize.set(1536, 1536);
   sun.shadow.normalBias = 0.009;
   sun.shadow.bias = -0.00018;
-  sun.shadow.radius = 4.85;
+  sun.shadow.radius = 8;
   scene.add(sun, hemi);
   function beam(
     p: Point,
@@ -49,48 +51,60 @@ export function createLighting({
   }
   const desk = beam(
     [-1.69, 3.71, 0.15],
-    [-1.32, 2.07, 0.28],
-    0xffbd73,
-    1.1,
+    [-1.48, 2.07, 0.16],
+    0xffc17c,
+    0.96,
     3.9,
     true,
   );
   const monitor = beam(
     [0, 3.42, -0.056],
-    [0, 2.12, 0.88],
-    0x82caff,
-    1.25,
-    3.5,
+    [0, 2.12, 1.35],
+    0x98caff,
+    1.35,
+    2.8,
     true,
   );
-  const roof = beam([0, 7.12, 4.8], [0, 1.8, 0.35], 0xffe7c8, 1.38, 15, true);
-  roof.shadow.mapSize.set(1024, 1024);
+  // A shaft of morning light across the floor near the window.
+  const windowLight = beam(
+    [-5, 4.8, 6],
+    [-1.1, 0, 1.9],
+    0xffe3b8,
+    0.28,
+    11,
+    true,
+  );
+  windowLight.penumbra = 0.35;
   // Soft reflected light from nearby surfaces, separate from the direct beams.
   const bounce = beam(
     [-1.71, 2.54, 0.34],
-    [-1.83, 3.4, -0.98],
-    0xffa353,
+    [-1.95, 2.65, -0.98],
+    0xffaf62,
     1.15,
     3.25,
   );
-  const backlight = beam([0, 3.52, -0.31], [0, 3.55, -1], 0x75b7ff, 1.45, 2.7);
-  const warm = new T.Color(0xe7f1ff),
-    cool = new T.Color(0x94abda);
+  const floorBounce = beam(
+    [-1.4, 2.1, 1.2],
+    [-1.1, 0, 1.8],
+    0xffaa58,
+    1.1,
+    4.5,
+  );
   return (n: number) => {
     metal.envMapIntensity = 1.28 - 1.01 * n;
     glass.envMapIntensity = 1.1 - 0.79 * n;
     neck.envMapIntensity = 0.88 - 0.68 * n;
     bottles.envMapIntensity = 1.16 - 0.88 * n;
-    hemi.intensity = 1.89 - 1.34 * n;
-    hemi.color.lerpColors(warm, cool, n);
-    sun.intensity = 2.22 * (1 - n);
-    desk.intensity = 11 * n;
-    monitor.intensity = 0.32 + 7.6 * n;
-    roof.intensity = 10 * n;
-    bounce.intensity = 0 + 3.25 * n;
-    backlight.intensity = 0.035 + 1.12 * n;
+    hemi.intensity = T.MathUtils.lerp(2.28, 0.095, n);
+    hemi.color.lerpColors(sky, nightSky, n);
+    sun.intensity = 1.35 * (1 - n);
+    windowLight.intensity = 145 * (1 - n);
+    desk.intensity = 13 * n;
+    monitor.intensity = 2.3 * n;
+    bounce.intensity = 2.2 * n;
+    floorBounce.intensity = 2.8 * n;
     led.color.setRGB(0.42 + n * 1.45, 0.39 + n * 0.92, 0.34 + n * 0.28);
-    screen.color.setScalar(0.86 + 0.57 * n);
-    halo.opacity = n * 0.8;
+    screen.color.setScalar(0.86 + 0.18 * n);
+    halo.opacity = n * 0.72;
   };
 }
