@@ -3,7 +3,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
-  --font-sans: var(--font-instrument-sans);
+  --font-sans: var(--font-alegreya-sans);
 }
 
 :root {
@@ -11,7 +11,7 @@
   --page-bg: #f4f0e9;
   --color-text: #272521;
   --color-body: #4b4741;
-  --color-muted: #746e66;
+  --color-muted: #706a62;
   --color-faint: #948b80;
   --color-line: rgba(35, 32, 27, 0.16);
   --color-accent: #316b98;

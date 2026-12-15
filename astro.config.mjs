@@ -11,10 +11,10 @@ export default defineConfig({
 
   fonts: [
     {
-      name: "Instrument Sans",
-      cssVariable: "--font-instrument-sans",
+      name: "Alegreya Sans",
+      cssVariable: "--font-alegreya-sans",
       provider: fontProviders.google(),
-      weights: ["400 700"],
+      weights: [400, 500],
       styles: ["normal"],
       subsets: ["latin"],
     },
