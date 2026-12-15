@@ -1,7 +1,7 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import LanguageSwitch from "./LanguageSwitch.astro";
-import PeepWindow from "./PeepWindow.astro";
+import PeepWindow from "./PeepWindow/PeepWindow.astro";
 import ThemeToggle from "./ThemeToggle.astro";
 import { translations, type Locale } from "../i18n/translations";
 
@@ -57,12 +57,11 @@ const projects = [
         {copy.intro.map((paragraph) => <p>{paragraph}</p>)}
       </section>
 
-      <div
-        class="illustration"
-        role="img"
-        aria-label={copy.illustrationLabel}
-      >
-        <PeepWindow />
+      <div class="illustration">
+        <PeepWindow
+          label={copy.illustrationLabel}
+          instructions={copy.windowInstructions}
+        />
       </div>
 
       <section
@@ -191,12 +190,7 @@ const projects = [
     align-self: center;
     justify-self: center;
     width: min(100%, 335px);
-    filter: brightness(1.09) drop-shadow(0 17px 18px var(--window-shadow));
-  }
-
-  /* Keep the existing PeepWindow component, including any interactions it has. */
-  .illustration > :global(*) {
-    max-width: 100%;
+    filter: drop-shadow(0 14px 17px var(--window-shadow));
   }
 
   .projects {

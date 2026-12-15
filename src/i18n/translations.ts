@@ -7,6 +7,7 @@ interface Translation {
   headline: string;
   intro: [string, string];
   illustrationLabel: string;
+  windowInstructions: string;
   projectsHeading: string;
   projectsLabel: string;
   projectDescriptions: Record<"depiqo" | "divideExpenses" | "queVes", string>;
@@ -28,6 +29,8 @@ export const translations = {
       "I mostly work with TypeScript, but I'm not tied to any language or framework. I'm happy to learn what I need to solve the problem.",
     ],
     illustrationLabel: "Window into my workspace",
+    windowInstructions:
+      "Peek into my workspace with the arrow keys. Home resets the view.",
     projectsHeading: "A few things I've built",
     projectsLabel: "Selected projects",
     projectDescriptions: {
@@ -53,6 +56,8 @@ export const translations = {
       "Trabajo principalmente con TypeScript, pero no me ato a ningún lenguaje ni framework. Aprendo lo que haga falta para resolver el problema.",
     ],
     illustrationLabel: "Una ventana a mi espacio de trabajo",
+    windowInstructions:
+      "Explorá mi espacio de trabajo con las flechas. Inicio vuelve al centro.",
     projectsHeading: "Algunos proyectos que hice",
     projectsLabel: "Proyectos seleccionados",
     projectDescriptions: {

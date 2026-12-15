@@ -1,0 +1,78 @@
+---
+import { Image } from "astro:assets";
+import dayFrame from "../../assets/room/window-frame-day-v1.png";
+import nightFrame from "../../assets/room/window-frame-night-v1.png";
+import dayRoom from "../../assets/room/day-room.jpg";
+import nightRoom from "../../assets/room/night-room.jpg";
+
+interface Props {
+  label: string;
+  instructions: string;
+}
+const { label, instructions } = Astro.props;
+---
+
+<div
+  data-peep-window
+  data-instructions={instructions}
+  role="img"
+  aria-label={label}
+  class="relative aspect-4/5 w-full select-none focus-visible:outline-2 focus-visible:outline-offset-5 focus-visible:outline-(--color-accent)"
+>
+  <div class="absolute inset-x-[6.58%] inset-y-[5.26%]">
+    <img
+      src={dayRoom.src}
+      alt=""
+      class="absolute size-full object-cover dark:hidden"
+    />
+    <img
+      src={nightRoom.src}
+      alt=""
+      class="absolute hidden size-full object-cover dark:block"
+    />
+    <canvas class="absolute size-full"></canvas>
+  </div>
+  <Image
+    src={dayFrame}
+    alt=""
+    format="webp"
+    quality="high"
+    loading="eager"
+    class="pointer-events-none absolute inset-0 size-full"
+  />
+  <Image
+    src={nightFrame}
+    alt=""
+    format="webp"
+    quality="high"
+    loading="eager"
+    class="pointer-events-none absolute inset-0 size-full opacity-0 transition-opacity duration-550 ease-[ease] motion-reduce:transition-none dark:opacity-100"
+  />
+</div>
+<style>
+  @media (hover: hover) and (pointer: fine) {
+    /* Extend the hit area without changing the frame used for camera movement. */
+    [data-peep-window][tabindex]::after {
+      content: "";
+      position: absolute;
+      inset: -24px;
+    }
+  }
+</style>
+<script>
+  import { mountRoom } from "./scripts/renderer";
+  const element = document.querySelector<HTMLElement>("[data-peep-window]");
+  const canvas = element?.querySelector("canvas");
+  if (element && canvas) {
+    try {
+      mountRoom(element, canvas);
+      element.tabIndex = 0;
+      element.setAttribute("role", "group");
+      element.setAttribute("aria-label", element.dataset.instructions!);
+      element.classList.add("touch-none", "cursor-crosshair");
+    } catch (error) {
+      canvas.remove();
+      console.warn("Using the static workspace view.", error);
+    }
+  }
+</script>
