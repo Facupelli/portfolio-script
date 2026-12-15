@@ -17,6 +17,10 @@ const names = { en: "English", es: "Español" } satisfies Record<Locale, string>
       <>
         {index > 0 && <span aria-hidden="true">/</span>}
         <a
+          class:list={[
+            "decoration-current/65 decoration-1 underline-offset-4 transition-colors duration-180 hover:text-(--color-accent) hover:underline focus-visible:text-(--color-accent) focus-visible:underline focus-visible:outline-2 focus-visible:outline-current motion-reduce:transition-none",
+            language === locale && "font-medium text-(--color-text)",
+          ]}
           href={getRelativeLocaleUrl(language)}
           lang={language}
           hreflang={language}
@@ -44,20 +48,5 @@ const names = { en: "English", es: "Español" } satisfies Record<Locale, string>
     min-height: 32px;
     place-items: center;
     border-radius: 2px;
-    text-decoration: none;
-    text-underline-offset: 4px;
-  }
-
-  a[aria-current="page"] {
-    color: var(--color-text);
-    font-weight: 500;
-  }
-
-  a:hover {
-    text-decoration: underline;
-  }
-
-  a:focus-visible {
-    outline: 2px solid var(--color-accent);
   }
 </style>

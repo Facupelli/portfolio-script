@@ -9,7 +9,7 @@ const { switchToLight, switchToDark } = Astro.props;
 
 <button
   type="button"
-  class="relative -m-2 inline-flex size-9 items-center justify-center rounded-full transition-opacity duration-200 hover:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
+  class="relative -m-2 inline-flex size-9 items-center justify-center rounded-full transition-colors duration-180 hover:text-(--color-accent) focus-visible:text-(--color-accent) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current motion-reduce:transition-none"
   data-theme-toggle
   data-switch-to-light={switchToLight}
   data-switch-to-dark={switchToDark}

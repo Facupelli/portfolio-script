@@ -12,9 +12,9 @@
   --color-text: #272521;
   --color-body: #4b4741;
   --color-muted: #706a62;
-  --color-faint: #948b80;
+  --color-faint: #90877c;
   --color-line: rgba(35, 32, 27, 0.16);
-  --color-accent: #316b98;
+  --color-accent: #95502f;
   --window-shadow: rgba(45, 36, 28, 0.15);
 }
 
@@ -26,14 +26,16 @@
   --color-muted: #aaa69f;
   --color-faint: #817f7a;
   --color-line: rgba(241, 238, 232, 0.12);
-  --color-accent: #a1c6e8;
+  --color-accent: #dda47f;
   --window-shadow: rgba(0, 0, 0, 0.25);
 }
 
 body {
   background-color: var(--page-bg);
   color: var(--color-text);
-  transition: background-color 300ms ease, color 300ms ease;
+  transition:
+    background-color 300ms ease,
+    color 300ms ease;
 }
 
 ::selection {
