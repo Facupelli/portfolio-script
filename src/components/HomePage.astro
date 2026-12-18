@@ -33,7 +33,13 @@ const projects = [
     description: copy.projectDescriptions.queVes,
     href: "https://quevesapp.vercel.app",
   },
+  {
+    name: "Regicide",
+    description: copy.projectDescriptions.regicide,
+    href: "https://p01--regicide--kg8qpkjrb69v.code.run/",
+  },
 ];
+const projectGroups = [projects.slice(0, 3), projects.slice(3)];
 ---
 
 <Layout
@@ -73,34 +79,95 @@ const projects = [
         class="projects"
         aria-labelledby="projects-heading"
       >
-        <h2 id="projects-heading">{copy.projectsHeading}</h2>
+        <div class="mb-[17px] flex items-center justify-between gap-3">
+          <h2 id="projects-heading">{copy.projectsHeading}</h2>
+          {
+            projectGroups[1].length > 0 && (
+              <button
+                type="button"
+                class:list={[
+                  "projects-toggle -my-2 flex cursor-pointer items-center gap-[5px] py-2 whitespace-nowrap text-(--color-muted) [@media(scripting:none)]:hidden",
+                  socialLinkClasses,
+                ]}
+                aria-expanded="false"
+                aria-controls="more-projects"
+              >
+                <span class="group-aria-expanded:hidden">{copy.seeMore}</span>
+                <span class="hidden group-aria-expanded:inline">
+                  {copy.seeLess}
+                </span>
+                <svg
+                  class="group-aria-expanded:rotate-180 motion-safe:transition-transform motion-safe:duration-280"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="m4 6 4 4 4-4"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </button>
+            )
+          }
+        </div>
 
         <nav aria-label={copy.projectsLabel}>
-          <ul class="project-list">
-            {
-              projects.map((project) => (
-                <li class="project-item">
-                  <a
-                    class:list={["project-link", linkClasses]}
-                    href={project.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
+          {
+            projectGroups.map(
+              (group, index) =>
+                group.length > 0 && (
+                  <div
+                    id={index === 1 ? "more-projects" : undefined}
+                    class:list={[
+                      index === 1 &&
+                        "grid grid-rows-[1fr] motion-safe:transition-[grid-template-rows,opacity,visibility] motion-safe:duration-280",
+                    ]}
                   >
-                    <span class="project-name text-(--color-text) transition-colors duration-180 group-hover:text-(--color-accent) group-focus-visible:text-(--color-accent) motion-reduce:transition-none">
-                      {project.name}
-                    </span>
-                    <span class="project-description">
-                      {project.description}
-                    </span>
-                    <ExternalArrow
-                      class="project-arrow text-(--color-faint) group-hover:text-(--color-accent) group-focus-visible:text-(--color-accent)"
-                      size={16}
-                    />
-                  </a>
-                </li>
-              ))
-            }
-          </ul>
+                    <ul
+                      class:list={[
+                        "project-list",
+                        index === 1 &&
+                          "min-h-0 overflow-clip [overflow-clip-margin:6px]",
+                      ]}
+                    >
+                      {group.map((project) => (
+                        <li
+                          class:list={[
+                            "project-item",
+                            index === 1 &&
+                              "first:border-t first:border-(--color-line)",
+                          ]}
+                        >
+                          <a
+                            class:list={["project-link", linkClasses]}
+                            href={project.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            <span class="project-name text-(--color-text) transition-colors duration-180 group-hover:text-(--color-accent) group-focus-visible:text-(--color-accent) motion-reduce:transition-none">
+                              {project.name}
+                            </span>
+                            <span class="project-description">
+                              {project.description}
+                            </span>
+                            <ExternalArrow
+                              class="project-arrow text-(--color-faint) group-hover:text-(--color-accent) group-focus-visible:text-(--color-accent)"
+                              size={16}
+                            />
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ),
+            )
+          }
         </nav>
       </section>
 
@@ -140,6 +207,13 @@ const projects = [
   </div>
 </Layout>
 
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>(".projects-toggle");
+  toggle?.addEventListener("click", () => {
+    toggle.ariaExpanded = String(toggle.ariaExpanded !== "true");
+  });
+</script>
+
 <style>
   .site-shell {
     position: relative;
@@ -160,6 +234,7 @@ const projects = [
   }
 
   .portfolio-layout {
+    position: relative;
     display: grid;
     grid-template-columns: minmax(0, 620px) minmax(250px, 1fr);
     column-gap: clamp(44px, 6vw, 95px);
@@ -197,12 +272,20 @@ const projects = [
   }
 
   .illustration {
-    grid-column: 2;
-    grid-row: 1 / span 4;
-    align-self: center;
     justify-self: center;
     width: min(100%, 335px);
     filter: drop-shadow(0 14px 17px var(--window-shadow));
+  }
+
+  @media (width > 700px) {
+    /* Center the window beside the heading, independent of the project count. */
+    .illustration {
+      position: absolute;
+      grid-column: 2;
+      grid-row: 2;
+      top: 64px;
+      translate: 0 -50%;
+    }
   }
 
   .projects {
@@ -211,8 +294,16 @@ const projects = [
     margin-top: 44px;
   }
 
+  @media not (scripting: none) {
+    .projects:has(.projects-toggle[aria-expanded="false"]) #more-projects {
+      grid-template-rows: 0fr;
+      visibility: hidden;
+      opacity: 0;
+    }
+  }
+
   .projects h2 {
-    margin: 0 0 17px;
+    margin: 0;
     color: var(--color-text);
     font-size: 18px;
     font-weight: 500;

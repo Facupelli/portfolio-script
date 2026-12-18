@@ -10,7 +10,12 @@ interface Translation {
   windowInstructions: string;
   projectsHeading: string;
   projectsLabel: string;
-  projectDescriptions: Record<"depiqo" | "divideExpenses" | "queVes", string>;
+  seeMore: string;
+  seeLess: string;
+  projectDescriptions: Record<
+    "depiqo" | "divideExpenses" | "queVes" | "regicide",
+    string
+  >;
   recent: string;
   socialLabel: string;
   languageLabel: string;
@@ -33,10 +38,13 @@ export const translations = {
       "Peek into my workspace with the arrow keys. Home resets the view.",
     projectsHeading: "A few things I've built",
     projectsLabel: "Selected projects",
+    seeMore: "See more",
+    seeLess: "See less",
     projectDescriptions: {
       depiqo: "Rental management for equipment businesses.",
       divideExpenses: "Split expenses using natural language.",
       queVes: "Discover movies through people whose taste you trust.",
+      regicide: "Play a cooperative card game with friends or AI teammates.",
     },
     recent:
       "Lately, I've been reading about computer networks, experimenting with AI agents, and trying my hand at homebrewing.",
@@ -60,10 +68,13 @@ export const translations = {
       "Explorá mi espacio de trabajo con las flechas. Inicio vuelve al centro.",
     projectsHeading: "Algunos proyectos que hice",
     projectsLabel: "Proyectos seleccionados",
+    seeMore: "Ver más",
+    seeLess: "Ver menos",
     projectDescriptions: {
       depiqo: "Gestión de alquileres de equipos para empresas.",
       divideExpenses: "Repartir gastos usando lenguaje natural.",
       queVes: "Descubrí películas a través de gente en cuyo gusto confiás.",
+      regicide: "Juego de cartas cooperativo con amigos o IA.",
     },
     recent:
       "Últimamente estoy leyendo sobre redes informáticas, experimentando con agentes de IA y aprendiendo a hacer cerveza casera.",
